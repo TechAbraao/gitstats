@@ -5,6 +5,7 @@ import (
 	"github.com/spf13/cobra"
 	"gitstats/internal/github"
 	"gitstats/internal/output"
+	"fmt"
 )
 
 var contributorsCmd = &cobra.Command{
@@ -16,9 +17,16 @@ var contributorsCmd = &cobra.Command{
 		repository := args[0]
 
 		client := github.NewClient()
-		body, err := github.GetContributorsInRepository(client, repository)
+		body, err, statusCode := github.GetContributorsInRepository(client, repository)
 		if err != nil {
 			return err
+		}
+
+		if statusCode == 404 {
+			fmt.Println()
+			fmt.Println("[X] Repository Not Found.")
+			fmt.Println()
+			return nil
 		}
 
 		var contributors []output.ContributorsOutput
