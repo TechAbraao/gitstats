@@ -2,9 +2,9 @@ package cmd
 
 import (
 	"gitstats/internal/github"
-	// "gitstats/internal/output"
+	"gitstats/internal/output"
 	"github.com/spf13/cobra"
-	"fmt"
+	"encoding/json"
 )
 
 var languagesCmd = &cobra.Command{
@@ -21,8 +21,18 @@ var languagesCmd = &cobra.Command{
 			return err
 		}
 
-        fmt.Println(string(body))
-		fmt.Println(statusCode)
+		if statusCode == 404 {
+			output.PrintLanguagesInfoNotFound()
+			return nil
+		}
+
+		var bodyMap map[string]int
+		if err := json.Unmarshal(body, &bodyMap); err != nil {
+			return err
+		}
+
+		output.PrintLanguagesInfo(bodyMap)
+		
         return nil
     },
 }
